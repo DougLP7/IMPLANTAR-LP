@@ -992,6 +992,19 @@ window.dataLayer = window.dataLayer || [];
     track[k] = v || '';
   });
 
+  /* Rede do Google Ads: Pesquisa Google x Parceiros de pesquisa.
+     Vem do sufixo do URL final no Google Ads: rede={network} */
+  var REDES = {g:'Pesquisa Google', s:'Parceiros de pesquisa', a:'Parceiros de pesquisa (AI Max)', d:'Rede de Display', ytv:'YouTube', vp:'Parceiros de vídeo', x:'Várias redes (Performance Max)', gtv:'Google TV', u:'Shopping'};
+  (function(){
+    var v = params.get('rede') || params.get('network');
+    try{
+      if(v){ sessionStorage.setItem('lp_rede', v); }
+      else { v = sessionStorage.getItem('lp_rede'); }
+    }catch(e){}
+    v = String(v || '').trim();
+    track.rede = v ? (REDES[v.toLowerCase()] || v) : '';
+  })();
+
   /* ---------- Helpers ---------- */
   function soDigitos(v){ return (v||'').replace(/\D/g,''); }
   function normalizaWhats(v){
@@ -1067,6 +1080,7 @@ window.dataLayer = window.dataLayer || [];
             fonte: [track.utm_source, track.utm_medium].filter(Boolean).join(' / '),
             termo: track.utm_term,
             gclid: track.gclid,
+            rede: track.rede,
             pagina: location.href.split('?')[0]
           })
         }).catch(function(){});
@@ -1077,6 +1091,7 @@ window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
       event: 'lead_whatsapp',
       lead_origem: origemCompleta,
+      lead_rede: track.rede,
       lead_nome: dados.nome,
       lead_whatsapp: dados.whatsapp
     });
