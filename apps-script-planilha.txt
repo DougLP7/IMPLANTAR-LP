@@ -18,6 +18,10 @@
       > Implantar.  NÃO use "Nova implantação": assim a URL /exec continua a mesma
       e as duas landing pages seguem enviando os leads normalmente.
    (Opcional) Rode  testarLeads  para ver um lead de teste em cada aba.
+
+   SE O PAINEL MOSTRAR #ERROR!: cole a versão mais nova deste código, salve e rode
+   repararPainel . Ela só refaz o Painel, os gráficos e a formatação.
+   Nenhum lead é apagado ou alterado.
    ===================================================================== */
 
 var CORES = {
@@ -119,7 +123,10 @@ function semPrefixo_(origem) {
 function unificarPlanilha() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setSpreadsheetTimeZone('America/Sao_Paulo');
-  try { ss.setSpreadsheetLocale('pt_BR'); } catch (e) {}
+  // As fórmulas são escritas no padrão americano (vírgula) e a planilha volta
+  // para o padrão brasileiro no final. Em pt_BR o Google lê vírgula como erro.
+  formulasNoPadraoAmericano_(ss);
+  try {
   ss.rename('Leads Implantar · Protocolo + Implantes');
 
   var abaP = montarLeads_(ss, LPS.Protocolo);
@@ -143,6 +150,23 @@ function unificarPlanilha() {
   ss.setActiveSheet(painel);
   SpreadsheetApp.flush();
   Logger.log('Planilha unificada. Leads movidos da aba antiga: Protocolo ' + movidos.Protocolo + ' · Implantes ' + movidos.Implantes);
+  } finally {
+    voltarPadraoBrasileiro_(ss);
+  }
+}
+
+// Conserta o painel com #ERROR!. Não apaga nem altera nenhum lead:
+// refaz só a formatação das abas, a aba Dados (escondida) e o Painel.
+function repararPainel() { unificarPlanilha(); }
+
+function formulasNoPadraoAmericano_(ss) {
+  ss.setSpreadsheetLocale('en_US');
+  SpreadsheetApp.flush();
+}
+function voltarPadraoBrasileiro_(ss) {
+  SpreadsheetApp.flush();
+  ss.setSpreadsheetLocale('pt_BR');
+  SpreadsheetApp.flush();
 }
 
 // mantém o nome antigo funcionando
